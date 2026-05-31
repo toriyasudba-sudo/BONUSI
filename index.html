@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бонусы авторов — БЧДТ</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#FDF7EF;font-family:'Lora',Georgia,serif;color:#2A1A0A;min-height:100vh}
+
+/* HEADER */
+.hdr{background:#2A1A0A;padding:28px 40px 24px;overflow:hidden;position:relative}
+.hdr::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 20px,rgba(200,82,42,.05) 20px,rgba(200,82,42,.05) 21px)}
+.hdr-inner{max-width:1100px;margin:0 auto;position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hdr-title{font-family:'Playfair Display',serif;font-size:36px;color:#FDF7EF;line-height:1.1}
+.hdr-sub{font-size:12px;color:#C8522A;letter-spacing:2px;text-transform:uppercase;margin-top:6px;font-style:italic}
+.btn-admin{background:transparent;border:1.5px solid rgba(200,82,42,.5);color:#C8522A;padding:8px 18px;font-family:'Lora',serif;font-size:13px;cursor:pointer;letter-spacing:1px;transition:all .2s;border-radius:2px}
+.btn-admin:hover{background:rgba(200,82,42,.1);border-color:#C8522A}
+.btn-admin.on{background:#C8522A;color:#FDF7EF;border-color:#C8522A}
+
+/* MONTH NAV */
+.mnav{background:#FFFAF3;border-bottom:1.5px solid #E8D8C0;padding:0 40px;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(42,26,10,.06)}
+.mnav-inner{max-width:1100px;margin:0 auto;display:flex;overflow-x:auto;scrollbar-width:none}
+.mnav-inner::-webkit-scrollbar{display:none}
+.mtab{padding:15px 22px;font-family:'Playfair Display',serif;font-size:15px;color:#8A6A4A;cursor:pointer;border:none;background:none;white-space:nowrap;position:relative;transition:color .2s}
+.mtab::after{content:'';position:absolute;bottom:0;left:20%;right:20%;height:2px;background:#C8522A;transform:scaleX(0);transition:transform .2s}
+.mtab:hover{color:#2A1A0A}
+.mtab.on{color:#C8522A;font-weight:600}
+.mtab.on::after{transform:scaleX(1)}
+
+/* MAIN */
+.main{max-width:1100px;margin:0 auto;padding:40px 40px 80px}
+.m-heading{font-family:'Playfair Display',serif;font-size:26px;color:#2A1A0A;margin-bottom:6px}
+.m-count{font-size:13px;color:#9A7A5A;font-style:italic;margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+
+/* CARDS */
+.card{background:#FFFAF3;border:1.5px solid #E8D8C0;border-radius:4px;padding:22px;cursor:pointer;transition:all .22s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#C8522A,#E8943A);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(42,26,10,.1);border-color:#C8522A}
+.card:hover::before{transform:scaleX(1)}
+.card-ava{width:68px;height:68px;border-radius:50%;object-fit:cover;border:2.5px solid #E8D8C0;margin-bottom:14px;display:block}
+.card-ava-ph{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,rgba(200,82,42,.15),rgba(232,148,58,.15));border:2px solid #E8D8C0;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:24px;color:#C8522A;margin-bottom:14px}
+.card-name{font-family:'Playfair Display',serif;font-size:17px;color:#2A1A0A;margin-bottom:5px}
+.card-desc{font-size:13px;color:#7A5A3A;font-style:italic;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.badges{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:11px;padding:2px 8px;background:#F0E8D8;border-radius:10px;color:#6A4A2A}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(42,26,10,.75);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto;backdrop-filter:blur(4px)}
+.modal{background:#FDF7EF;width:100%;max-width:820px;border-radius:4px;animation:up .3s ease;margin-bottom:40px}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-hdr{background:#2A1A0A;padding:24px 28px;display:flex;align-items:center;gap:18px;border-radius:4px 4px 0 0}
+.modal-ava{width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid #C8522A;flex-shrink:0}
+.modal-ava-ph{width:60px;height:60px;border-radius:50%;background:rgba(200,82,42,.2);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:22px;color:#C8522A;flex-shrink:0}
+.modal-name{font-family:'Playfair Display',serif;font-size:24px;color:#FDF7EF;flex:1}
+.btn-close{background:none;border:none;color:#9A7A5A;font-size:26px;cursor:pointer;line-height:1;padding:0 4px;transition:color .2s;flex-shrink:0}
+.btn-close:hover{color:#FDF7EF}
+.modal-body{padding:28px 32px}
+.sec{margin-bottom:28px}
+.sec-title{font-family:'Playfair Display',serif;font-size:15px;color:#C8522A;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #E8D8C0;letter-spacing:.5px}
+.modal-desc{font-size:15px;color:#3A2A1A;line-height:1.8;font-style:italic;white-space:pre-wrap}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.mitem{border:1px solid #E8D8C0;border-radius:4px;overflow:hidden;background:#FFFAF3}
+.mitem-title{font-size:12px;padding:7px 11px;color:#3A2A1A;background:#F5EDD8;font-weight:500;font-family:'Lora',serif}
+.mitem video,.mitem audio{width:100%;display:block}
+.mitem iframe{width:100%;height:175px;display:block;border:none}
+.mlink{display:flex;align-items:center;gap:10px;padding:13px 15px;text-decoration:none;color:#C8522A;font-size:14px;transition:background .15s;font-family:'Lora',serif}
+.mlink:hover{background:#F0E8D8}
+.mlink-icon{font-size:18px;flex-shrink:0}
+.mlink-text{word-break:break-all;font-size:13px}
+
+/* ADMIN DRAWER */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:420px;background:#1A0E05;z-index:200;overflow-y:auto;box-shadow:-4px 0 24px rgba(0,0,0,.4);animation:sin .3s ease}
+@keyframes sin{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.drawer-hdr{padding:18px 22px;background:#0A0500;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(200,82,42,.2);position:sticky;top:0;z-index:1}
+.drawer-title{font-family:'Playfair Display',serif;color:#C8522A;font-size:17px}
+.drawer-body{padding:18px 22px}
+.atabs{display:flex;gap:3px;margin-bottom:18px;background:#0A0500;padding:3px;border-radius:4px}
+.atab{flex:1;padding:7px 4px;background:none;border:none;color:#7A5A3A;font-size:12px;cursor:pointer;border-radius:3px;transition:all .2s;font-family:'Lora',serif}
+.atab.on{background:#C8522A;color:#FDF7EF}
+.fl{margin-bottom:13px}
+.fl label{display:block;font-size:11px;color:#9A7A5A;margin-bottom:4px;letter-spacing:.8px;text-transform:uppercase;font-family:'Lora',serif}
+.fi,.fs,.ft{width:100%;background:#0A0500;border:1px solid #3A2A1A;color:#DDD0C0;padding:8px 11px;font-family:'Lora',serif;font-size:13px;border-radius:3px;outline:none;transition:border-color .2s}
+.fi:focus,.fs:focus,.ft:focus{border-color:#C8522A}
+.ft{resize:vertical;min-height:75px}
+.fs option{background:#1A0E05}
+.bp{background:#C8522A;border:none;color:#FDF7EF;padding:9px 18px;font-family:'Lora',serif;font-size:13px;cursor:pointer;border-radius:3px;width:100%;transition:background .2s;margin-top:3px}
+.bp:hover{background:#A84020}
+.bd{background:#5A1A0A;border:none;color:#FFAA88;padding:4px 9px;font-size:11px;cursor:pointer;border-radius:2px;font-family:'Lora',serif}
+.bd:hover{background:#8A2A1A}
+.ali{background:#0A0500;border:1px solid #3A2A1A;border-radius:3px;padding:9px 11px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ali-name{font-size:13px;color:#DDD0C0;font-family:'Lora',serif;flex:1;word-break:break-all}
+.dvd{height:1px;background:rgba(200,82,42,.2);margin:17px 0}
+.smsg{background:rgba(80,160,80,.15);border:1px solid rgba(80,160,80,.3);color:#80C080;padding:7px 11px;font-size:12px;border-radius:3px;margin-bottom:10px;font-family:'Lora',serif}
+.emsg{background:rgba(200,82,42,.1);border:1px solid rgba(200,82,42,.3);color:#C8522A;padding:7px 11px;font-size:12px;border-radius:3px;margin-bottom:10px;font-family:'Lora',serif}
+.empty{text-align:center;padding:70px 20px;color:#9A7A5A;font-family:'Playfair Display',serif;font-size:17px;font-style:italic}
+.empty p{margin-top:8px;font-size:13px;font-family:'Lora',serif}
+.pw-box{background:#1A0E05;padding:36px 28px;text-align:center}
+.pw-box h3{font-family:'Playfair Display',serif;color:#C8522A;font-size:18px;margin-bottom:18px}
+.hint{font-size:11px;color:#5A4A3A;margin-top:10px;font-style:italic;font-family:'Lora',serif;line-height:1.6}
+.sec-add-title{color:#C8522A;font-size:13px;margin-bottom:12px;font-family:'Playfair Display',serif}
+
+@media(max-width:640px){
+  .hdr{padding:18px 16px 14px}
+  .hdr-title{font-size:24px}
+  .mnav{padding:0 12px}
+  .main{padding:22px 16px 60px}
+  .modal-body{padding:18px}
+  .drawer{width:100%}
+  .overlay{padding:0}
+  .modal{border-radius:0;margin-bottom:0}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const SK='bchdt-bonuses-v2';
+const MM={january:'Январь',february:'Февраль',march:'Март',april:'Апрель',may:'Май',june:'Июнь',july:'Июль',august:'Август',september:'Сентябрь',october:'Октябрь',november:'Ноябрь',december:'Декабрь'};
+const DEF={settings:{title:'Бонусы авторов',subtitle:'Клан читателей журнала БЧДТ',adminPassword:'bchdt2025'},months:{may:{id:'may',name:'Май',order:1,authors:{}}}};
+
+let D=null;
+let S={monthId:null,authorId:null,adminOpen:false,adminTab:'authors',adminAuthed:false,_aMid:null,_fMid:null,_fAid:null};
+
+/* ---- UTILS ---- */
+function getType(url,manual){
+  if(manual&&manual!=='auto')return manual;
+  const u=url||'';
+  const ext=u.split('?')[0].split('.').pop().toLowerCase();
+  if(['mp4','webm','mov','avi'].includes(ext))return'video';
+  if(['mp3','wav','ogg','m4a','flac'].includes(ext))return'audio';
+  if(['jpg','jpeg','png','gif','webp','svg'].includes(ext))return'image';
+  if(ext==='pdf')return'pdf';
+  if(['doc','docx'].includes(ext))return'document';
+  if(u.match(/youtu/))return'youtube';
+  if(u.includes('disk.yandex'))return'yandex';
+  return'link';
+}
+function ytId(url){const m=(url||'').match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);return m?m[1]:null;}
+function e(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function gv(id){return(document.getElementById(id)||{}).value||'';}
+function uid(){return'a'+Date.now()+Math.random().toString(36).slice(2,7);}
+function months(){return Object.values(D.months).sort((a,b)=>a.order-b.order);}
+function authors(mid){return Object.values((D.months[mid]||{}).authors||{}).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));}
+
+/* ---- DATA ---- */
+function load(){
+  try{const r=localStorage.getItem(SK);D=r?JSON.parse(r):JSON.parse(JSON.stringify(DEF));}
+  catch(err){D=JSON.parse(JSON.stringify(DEF));}
+  const ms=months();
+  S.monthId=ms[0]?.id||null;
+  S._aMid=S.monthId;
+  S._fMid=S.monthId;
+}
+function save(){localStorage.setItem(SK,JSON.stringify(D));}
+
+/* ---- RENDER ---- */
+function render(){
+  document.getElementById('app').innerHTML=
+    rHeader()+rMonthNav()+'<div class="main">'+rMain()+'</div>'+
+    (S.authorId?rModal():'')+
+    (S.adminOpen?rAdmin():'');
+  document.onkeydown=ev=>{if(ev.key==='Escape'&&S.authorId){S.authorId=null;render();}};
+}
+
+function rHeader(){
+  return`<header class="hdr"><div class="hdr-inner"><div>
+    <div class="hdr-title">${e(D.settings.title)}</div>
+    <div class="hdr-sub">${e(D.settings.subtitle)}</div>
+    </div>
+    <button class="btn-admin${S.adminOpen?' on':''}" onclick="toggleAdmin()">${S.adminOpen?'✕ Закрыть':'⚙ Управление'}</button>
+  </div></header>`;
+}
+
+function rMonthNav(){
+  const ms=months();
+  if(!ms.length)return'';
+  return`<nav class="mnav"><div class="mnav-inner">
+    ${ms.map(m=>`<button class="mtab${S.monthId===m.id?' on':''}" onclick="setMonth('${m.id}')">${e(m.name)}</button>`).join('')}
+  </div></nav>`;
+}
+
+function rMain(){
+  const m=D.months[S.monthId];
+  if(!m)return`<div class="empty">Добавьте первый месяц через панель управления</div>`;
+  const au=authors(S.monthId);
+  const c=au.length;
+  const cs=c===0?'Авторы ещё не добавлены':`${c} ${c===1?'автор':c<5?'автора':'авторов'}`;
+  return`<h2 class="m-heading">Бонусы — ${e(m.name)}</h2>
+    <p class="m-count">${cs}</p>
+    ${c?`<div class="grid">${au.map(rCard).join('')}</div>`
+    :`<div class="empty">Авторы ещё не добавлены<p>Откройте панель управления и добавьте первого автора</p></div>`}`;
+}
+
+function fileBadges(a){
+  const f=a.files||[];
+  const types=new Set(f.map(fi=>{const t=getType(fi.url,fi.type);return['youtube','video'].includes(t)?'видео':t==='audio'?'аудио':t==='image'?'фото':'файл';}));
+  let b=[...types].map(t=>`<span class="badge">${t}</span>`).join('');
+  if(f.length)b+=`<span class="badge">${f.length} файл.</span>`;
+  return b;
+}
+
+function rCard(a){
+  const av=a.avatar?`<img src="${e(a.avatar)}" class="card-ava" onerror="this.style.display='none'">`
+    :`<div class="card-ava-ph">${e((a.name||'А')[0])}</div>`;
+  return`<div class="card" onclick="openAuthor('${a.id}')">
+    ${av}
+    <div class="card-name">${e(a.name)}</div>
+    ${a.description?`<div class="card-desc">${e(a.description)}</div>`:''}
+    <div class="badges">${fileBadges(a)}</div>
+  </div>`;
+}
+
+function rModal(){
+  const mid=Object.keys(D.months).find(id=>D.months[id].authors[S.authorId]);
+  if(!mid)return'';
+  const a=D.months[mid].authors[S.authorId];
+  const files=a.files||[];
+  const g={video:[],audio:[],image:[],docs:[]};
+  files.forEach(f=>{const t=getType(f.url,f.type);const k=['youtube','video'].includes(t)?'video':t==='audio'?'audio':t==='image'?'image':'docs';g[k].push(f);});
+  const av=a.avatar?`<img src="${e(a.avatar)}" class="modal-ava" onerror="this.style.display='none'">`
+    :`<div class="modal-ava-ph">${e((a.name||'А')[0])}</div>`;
+  return`<div class="overlay" id="moverlay" onclick="closeModal(event)">
+    <div class="modal">
+      <div class="modal-hdr">${av}
+        <div class="modal-name">${e(a.name)}</div>
+        <button class="btn-close" onclick="S.authorId=null;render()">×</button>
+      </div>
+      <div class="modal-body">
+        ${a.description?`<div class="sec"><div class="sec-title">Об авторе</div><p class="modal-desc">${e(a.description)}</p></div>`:''}
+        ${g.video.length?`<div class="sec"><div class="sec-title">🎬 Видео</div><div class="media-grid">${g.video.map(rMedia).join('')}</div></div>`:''}
+        ${g.audio.length?`<div class="sec"><div class="sec-title">🎵 Музыка и аудио</div><div class="media-grid">${g.audio.map(rMedia).join('')}</div></div>`:''}
+        ${g.image.length?`<div class="sec"><div class="sec-title">🖼️ Изображения</div><div class="media-grid">${g.image.map(rMedia).join('')}</div></div>`:''}
+        ${g.docs.length?`<div class="sec"><div class="sec-title">📄 Документы и ссылки</div><div class="media-grid">${g.docs.map(rMedia).join('')}</div></div>`:''}
+        ${!files.length?`<p style="color:#9A7A5A;font-style:italic;font-size:14px">Файлы ещё не добавлены</p>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function rMedia(f){
+  const t=getType(f.url,f.type);
+  const ic={video:'🎬',audio:'🎵',image:'🖼️',pdf:'📄',document:'📝',youtube:'▶️',yandex:'💾',link:'🔗'};
+  const tit=f.title?`<div class="mitem-title">${e(f.title)}</div>`:'';
+  let c='';
+  if(t==='youtube'){
+    const id=ytId(f.url);
+    c=id?`<iframe src="https://www.youtube.com/embed/${id}" allowfullscreen loading="lazy"></iframe>`
+      :`<a href="${e(f.url)}" target="_blank" class="mlink"><span class="mlink-icon">▶️</span><span class="mlink-text">${e(f.title||f.url)}</span></a>`;
+  } else if(t==='video'){
+    c=`<video controls src="${e(f.url)}" style="max-height:190px"></video>`;
+  } else if(t==='audio'){
+    c=`<div style="padding:12px"><audio controls src="${e(f.url)}" style="width:100%"></audio></div>`;
+  } else if(t==='image'){
+    c=`<img src="${e(f.url)}" alt="${e(f.title||'')}" style="width:100%;max-height:190px;object-fit:cover;display:block">`;
+  } else {
+    c=`<a href="${e(f.url)}" target="_blank" rel="noopener" class="mlink"><span class="mlink-icon">${ic[t]||'📎'}</span><span class="mlink-text">${e(f.title||f.url)}</span></a>`;
+  }
+  return`<div class="mitem">${tit}${c}</div>`;
+}
+
+/* ---- ADMIN ---- */
+function rAdmin(){
+  if(!S.adminAuthed)return`<div class="drawer" id="drawer">
+    <div class="drawer-hdr"><span class="drawer-title">Панель управления</span>
+      <button class="btn-close" onclick="toggleAdmin()">×</button></div>
+    <div class="pw-box"><h3>Введите пароль</h3>
+      <input class="fi" id="pw-in" type="password" placeholder="Пароль администратора" onkeydown="if(event.key==='Enter')checkPw()">
+      <div id="pw-msg" style="margin-top:8px"></div>
+      <button class="bp" style="margin-top:12px" onclick="checkPw()">Войти</button>
+      <p class="hint">Пароль по умолчанию: bchdt2025</p>
+    </div></div>`;
+
+  return`<div class="drawer" id="drawer">
+    <div class="drawer-hdr"><span class="drawer-title">⚙ Панель управления</span>
+      <button class="btn-close" onclick="toggleAdmin()">×</button></div>
+    <div class="drawer-body">
+      <div id="adm-msg"></div>
+      <div class="atabs">
+        ${[['months','Месяцы'],['authors','Авторы'],['files','Файлы'],['settings','Настройки']].map(([k,v])=>
+          `<button class="atab${S.adminTab===k?' on':''}" onclick="setATab('${k}')">${v}</button>`).join('')}
+      </div>
+      <div id="atab">${rTab()}</div>
+    </div></div>`;
+}
+
+function rTab(){
+  if(S.adminTab==='months')return rTabMonths();
+  if(S.adminTab==='authors')return rTabAuthors();
+  if(S.adminTab==='files')return rTabFiles();
+  return rTabSettings();
+}
+
+function rTabMonths(){
+  const ms=months();
+  return`${ms.map(m=>`<div class="ali"><span class="ali-name">${e(m.name)} (${Object.keys(m.authors||{}).length} авт.)</span>
+    <button class="bd" onclick="delMonth('${m.id}')">Удалить</button></div>`).join('')}
+  <div class="dvd"></div>
+  <p class="sec-add-title">+ Новый месяц</p>
+  <div class="fl"><label>Выбрать месяц</label>
+    <select class="fs" id="nm-id" onchange="var n=document.getElementById('nm-name');if(n)n.value=({january:'Январь',february:'Февраль',march:'Март',april:'Апрель',may:'Май',june:'Июнь',july:'Июль',august:'Август',september:'Сентябрь',october:'Октябрь',november:'Ноябрь',december:'Декабрь'})[this.value]||''">
+      ${Object.entries(MM).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}
+    </select></div>
+  <div class="fl"><label>Название</label><input class="fi" id="nm-name" value="Июнь"></div>
+  <button class="bp" onclick="addMonth()">Добавить месяц</button>`;
+}
+
+function rTabAuthors(){
+  const ms=months();
+  const mid=S._aMid||ms[0]?.id||'';
+  const au=mid?authors(mid):[];
+  return`<div class="fl"><label>Месяц</label>
+    <select class="fs" id="a-mid" onchange="S._aMid=this.value;refreshTab()">
+      ${ms.map(m=>`<option value="${m.id}"${m.id===mid?' selected':''}>${e(m.name)}</option>`).join('')}
+    </select></div>
+  ${au.map(a=>`<div class="ali"><span class="ali-name">${e(a.name)} (${(a.files||[]).length} файл.)</span>
+    <button class="bd" onclick="delAuthor('${mid}','${a.id}')">Удалить</button></div>`).join('')}
+  ${!au.length?`<p style="color:#5A4A3A;font-size:12px;font-style:italic;margin-bottom:12px">Нет авторов</p>`:''}
+  <div class="dvd"></div>
+  <p class="sec-add-title">+ Добавить автора</p>
+  <div class="fl"><label>Имя *</label><input class="fi" id="a-name" placeholder="Иван Иванов"></div>
+  <div class="fl"><label>Описание</label><textarea class="ft" id="a-desc" placeholder="Биография автора..."></textarea></div>
+  <div class="fl"><label>Фото (URL)</label><input class="fi" id="a-ava" placeholder="https://..."></div>
+  <button class="bp" onclick="addAuthor()">Добавить автора</button>`;
+}
+
+function rTabFiles(){
+  const ms=months();
+  const mid=S._fMid||ms[0]?.id||'';
+  const au=mid?authors(mid):[];
+  const aid=S._fAid||'';
+  const selA=aid&&D.months[mid]?D.months[mid].authors[aid]:null;
+  return`<div class="fl"><label>Месяц</label>
+    <select class="fs" id="f-mid" onchange="S._fMid=this.value;S._fAid='';refreshTab()">
+      ${ms.map(m=>`<option value="${m.id}"${m.id===mid?' selected':''}>${e(m.name)}</option>`).join('')}
+    </select></div>
+  <div class="fl"><label>Автор</label>
+    <select class="fs" id="f-aid" onchange="S._fAid=this.value;refreshTab()">
+      <option value="">— выберите автора —</option>
+      ${au.map(a=>`<option value="${a.id}"${a.id===aid?' selected':''}>${e(a.name)}</option>`).join('')}
+    </select></div>
+  ${selA?(selA.files||[]).map((f,i)=>`<div class="ali">
+    <span class="ali-name" style="font-size:11px">${e(f.title||f.url).slice(0,45)}...</span>
+    <button class="bd" onclick="delFile('${mid}','${aid}',${i})">✕</button>
+  </div>`).join(''):''}
+  <div class="dvd"></div>
+  <p class="sec-add-title">+ Добавить файл</p>
+  <div class="fl"><label>URL файла / ссылка *</label>
+    <input class="fi" id="f-url" placeholder="YouTube, Яндекс Диск, MP3, PDF..."></div>
+  <div class="fl"><label>Название (необязательно)</label>
+    <input class="fi" id="f-title" placeholder='Рассказ «Весна»'></div>
+  <div class="fl"><label>Тип</label>
+    <select class="fs" id="f-type">
+      <option value="auto">Определить авто</option>
+      <option value="youtube">YouTube видео</option>
+      <option value="video">Видео файл</option>
+      <option value="audio">Аудио / Музыка</option>
+      <option value="image">Изображение</option>
+      <option value="pdf">PDF документ</option>
+      <option value="document">Документ DOC/DOCX</option>
+      <option value="yandex">Яндекс Диск (папка/файл)</option>
+      <option value="link">Просто ссылка</option>
+    </select></div>
+  <button class="bp" onclick="addFile()">Добавить файл</button>
+  <p class="hint">💡 YouTube — ссылка на видео. Аудио/видео — прямая ссылка на файл. Яндекс Диск — публичная ссылка на папку или файл автора.</p>`;
+}
+
+function rTabSettings(){
+  return`<div class="fl"><label>Название сайта</label><input class="fi" id="s-title" value="${e(D.settings.title)}"></div>
+  <div class="fl"><label>Подзаголовок</label><input class="fi" id="s-sub" value="${e(D.settings.subtitle)}"></div>
+  <div class="fl"><label>Пароль администратора</label><input class="fi" id="s-pw" type="text" value="${e(D.settings.adminPassword)}"></div>
+  <button class="bp" onclick="saveSettings()">Сохранить настройки</button>
+  <div class="dvd"></div>
+  <p class="hint"><strong style="color:#9A7A5A">Как пользоваться:</strong><br>
+  1. Добавьте нужные месяцы<br>
+  2. Добавьте авторов в каждый месяц<br>
+  3. Добавьте файлы каждому автору<br>
+  4. Данные хранятся в браузере (localStorage)<br><br>
+  <strong style="color:#9A7A5A">Резервная копия:</strong><br>
+  Откройте консоль браузера (F12) и выполните:<br>
+  <code style="color:#C8522A;font-size:10px">copy(localStorage.getItem('bchdt-bonuses-v2'))</code><br>
+  Это скопирует все данные в буфер.</p>`;
+}
+
+/* ---- ACTIONS ---- */
+function toggleAdmin(){S.adminOpen=!S.adminOpen;render();}
+function setMonth(id){S.monthId=id;render();}
+function setATab(t){S.adminTab=t;render();}
+function openAuthor(id){S.authorId=id;render();}
+function closeModal(ev){if(ev.target.id==='moverlay'){S.authorId=null;render();}}
+function refreshTab(){const el=document.getElementById('atab');if(el)el.innerHTML=rTab();}
+
+function admMsg(txt,err){
+  const el=document.getElementById('adm-msg');
+  if(!el)return;
+  el.innerHTML=`<div class="${err?'emsg':'smsg'}">${e(txt)}</div>`;
+  setTimeout(()=>{if(el)el.innerHTML='';},3000);
+}
+
+function checkPw(){
+  const v=(document.getElementById('pw-in')||{}).value||'';
+  if(v===D.settings.adminPassword){S.adminAuthed=true;render();}
+  else{const el=document.getElementById('pw-msg');if(el)el.innerHTML='<div class="emsg">Неверный пароль</div>';}
+}
+
+function addMonth(){
+  const id=gv('nm-id');
+  const name=gv('nm-name')||MM[id]||id;
+  if(!id){admMsg('Выберите месяц',true);return;}
+  if(D.months[id]){admMsg('Этот месяц уже добавлен',true);return;}
+  D.months[id]={id,name,order:Object.keys(D.months).length+1,authors:{}};
+  save();admMsg('Месяц добавлен!');render();
+}
+
+function delMonth(id){
+  if(!confirm(`Удалить месяц "${D.months[id]?.name}"? Все авторы будут удалены.`))return;
+  delete D.months[id];
+  if(S.monthId===id)S.monthId=months()[0]?.id||null;
+  save();render();
+}
+
+function addAuthor(){
+  const mid=gv('a-mid')||S._aMid;
+  const name=gv('a-name').trim();
+  if(!name){admMsg('Введите имя автора',true);return;}
+  if(!D.months[mid]){admMsg('Выберите месяц',true);return;}
+  const id=uid();
+  D.months[mid].authors[id]={id,name,description:gv('a-desc').trim(),avatar:gv('a-ava').trim(),files:[],createdAt:Date.now()};
+  save();admMsg('Автор добавлен!');S._aMid=mid;refreshTab();
+}
+
+function delAuthor(mid,aid){
+  if(!confirm('Удалить автора? Все его файлы тоже удалятся.'))return;
+  delete D.months[mid].authors[aid];
+  if(S.authorId===aid)S.authorId=null;
+  save();render();
+}
+
+function addFile(){
+  const mid=gv('f-mid')||S._fMid;
+  const aid=gv('f-aid')||S._fAid;
+  const url=gv('f-url').trim();
+  if(!url){admMsg('Введите URL файла',true);return;}
+  if(!aid){admMsg('Выберите автора',true);return;}
+  if(!D.months[mid]?.authors[aid]){admMsg('Автор не найден',true);return;}
+  const title=gv('f-title').trim();
+  const type=gv('f-type');
+  D.months[mid].authors[aid].files.push({url,title:title||undefined,type:type==='auto'?undefined:type});
+  save();admMsg('Файл добавлен!');S._fMid=mid;S._fAid=aid;refreshTab();
+}
+
+function delFile(mid,aid,idx){
+  D.months[mid].authors[aid].files.splice(idx,1);
+  save();S._fMid=mid;S._fAid=aid;refreshTab();
+}
+
+function saveSettings(){
+  const t=gv('s-title');const sub=gv('s-sub');const pw=gv('s-pw');
+  if(t)D.settings.title=t;
+  if(sub)D.settings.subtitle=sub;
+  if(pw)D.settings.adminPassword=pw;
+  save();admMsg('Настройки сохранены!');render();
+}
+
+/* ---- INIT ---- */
+load();
+render();
+</script>
+</body>
+</html>
